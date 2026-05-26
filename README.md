@@ -104,3 +104,4 @@ Agent runs second, and the Synthesizer merges their responses.
 Text mode uses the full LangGraph/OpenAI flow when `OPENAI_API_KEY` is present.
 Without a key, it uses the local demo assistant. Voice modes always require an
 OpenAI key.
+# snackstack
