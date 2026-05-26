@@ -1,6 +1,6 @@
-# SnackStack
+# Foodie
 
-SnackStack is a CLI-based multi-agent food delivery assistant built with LangGraph,
+Foodie is a CLI-based multi-agent food delivery assistant built with LangGraph,
 LangChain, ChromaDB, and OpenAI. It routes user queries to a menu specialist, an
 order tracking specialist, or both, then returns one friendly answer.
 
