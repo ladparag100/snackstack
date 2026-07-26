@@ -1,21 +1,18 @@
-"""Optional voice output using OpenAI TTS."""
+"""Voice output: synthesizing speech from text via OpenAI TTS."""
 
 from __future__ import annotations
 
 import os
-from io import BytesIO
 
 from openai import PermissionDeniedError
-import sounddevice as sd
-import soundfile as sf
 
 from foodie.config import get_openai_client
 
 DEFAULT_TTS_MODEL = "tts-1"
 
 
-def speak_text(text: str, voice: str = "alloy") -> None:
-    """Generate speech for text and play it through the speakers."""
+def synthesize_speech(text: str, voice: str = "alloy") -> bytes:
+    """Generate speech audio (WAV bytes) for text using OpenAI TTS."""
 
     client = get_openai_client()
     model = os.getenv("OPENAI_TTS_MODEL", DEFAULT_TTS_MODEL)
@@ -37,7 +34,21 @@ def speak_text(text: str, voice: str = "alloy") -> None:
             response_format="wav",
         )
 
-    audio_bytes = response.read()
+    return response.read()
+
+
+def speak_text(text: str, voice: str = "alloy") -> None:
+    """Generate speech for text and play it through the local speakers.
+
+    Requires the optional `voice` dependency group (sounddevice, soundfile).
+    """
+
+    from io import BytesIO
+
+    import sounddevice as sd
+    import soundfile as sf
+
+    audio_bytes = synthesize_speech(text, voice=voice)
     audio, sample_rate = sf.read(BytesIO(audio_bytes), dtype="float32")
     sd.play(audio, sample_rate)
     sd.wait()
