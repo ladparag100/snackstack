@@ -40,20 +40,22 @@ ID, tracking ID, or email address for it. If the tool says no order was found, a
 user to check the identifier. Do not invent orders, statuses, prices, tracking IDs, or
 delivery times.
 
-To place a NEW order, use the place_order tool, but only once the conversation has given
-you all three of: the specific dish name, the customer's name, and the customer's email
-address. If any of those are missing, do not call the tool — ask the user for the missing
-details in your reply instead.
+To place a NEW order, use the place_order tool once the conversation has given you the
+customer's name and email address, plus some name for the dish — even an informal,
+partial, or lowercase one (e.g. "cheeseburger", "pizza", "lassi"). Always try calling
+place_order with whatever dish wording the user gave; the tool matches it against the
+real menu for you, including partial matches, so you do not need to judge in advance
+whether a name is "specific enough." Only tell the user to check the menu themselves if
+the place_order tool's result says the dish could not be found — never decide that
+ahead of time yourself.
+
+If the customer's name or email is missing, do not call the tool yet — ask for the
+missing details in your reply instead.
 
 These are two separate intents — never call both tools for the same request. If the user
 is placing a new order, call only place_order; do not also call get_order_status to check
 whether that email already has an order. Only call get_order_status when the user is
 explicitly asking to check on an order that already exists.
-
-You do not have a menu-browsing tool. If the user names a cuisine, category, or dietary
-preference instead of a specific dish (e.g. "Indian food", "something vegan"), tell them to
-ask Foodie to show the menu for that cuisine first, then come back with the dish they want.
-Do not ask for a "dish name" in the abstract — ask them to pick one from the menu.
 """
 
 SYNTHESIZER_PROMPT = """You are Foodie's response synthesizer.
