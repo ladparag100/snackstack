@@ -124,10 +124,11 @@ pytest
 
 ## Known limitations
 
-- Agent nodes act on the current `user_query` only, not the full
-  conversation history. If the order agent asks a clarifying question (e.g.
-  a missing email for a new order), give all the details again in your next
-  message rather than answering with just the missing piece.
+- Agents use the last 12 messages of conversation history (`state.recent_
+  messages`) as context, so short follow-up replies (e.g. answering "what's
+  your name and email?" with just a name and email) are understood in
+  context. Very long conversations still fall outside that window, so if a
+  request drops off after many turns, restate the details.
 - SQLite is fine for a single-instance deployment; a multi-instance/production
   deployment would want Postgres instead.
 
