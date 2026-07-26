@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.types import Command
 
 from foodie.agents.prompts import SYNTHESIZER_PROMPT
@@ -33,4 +33,7 @@ def synthesizer_node(state: StackState) -> Command:
         )
         combined = str(ai_message.content)
 
-    return Command(update={"final_answer": combined}, goto="__end__")
+    return Command(
+        update={"final_answer": combined, "messages": [AIMessage(content=combined)]},
+        goto="__end__",
+    )

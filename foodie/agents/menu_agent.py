@@ -2,20 +2,20 @@
 
 from __future__ import annotations
 
-from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
+from langchain_core.messages import BaseMessage, SystemMessage, ToolMessage
 from langgraph.types import Command
 
 from foodie.agents.prompts import MENU_AGENT_PROMPT
 from foodie.config import get_llm
-from foodie.state import StackState
+from foodie.state import StackState, recent_messages
 from foodie.tools.menu_tools import MENU_TOOLS
 
 MAX_TOOL_ITERATIONS = 5
 
 
-def _run_tool_loop(query: str) -> str:
+def _run_tool_loop(history: list[BaseMessage]) -> str:
     llm = get_llm().bind_tools(MENU_TOOLS)
-    messages = [SystemMessage(content=MENU_AGENT_PROMPT), HumanMessage(content=query)]
+    messages = [SystemMessage(content=MENU_AGENT_PROMPT), *history]
 
     for _ in range(MAX_TOOL_ITERATIONS):
         ai_message = llm.invoke(messages)
@@ -41,7 +41,7 @@ def _run_tool_loop(query: str) -> str:
 def menu_agent_node(state: StackState) -> Command:
     """Answer menu-related questions."""
 
-    response = _run_tool_loop(state["user_query"])
+    response = _run_tool_loop(recent_messages(state))
     route = state.get("route", [])
     goto = "order_agent" if "order_agent" in route and not state.get("order_response") else "synthesizer"
     return Command(update={"menu_response": response}, goto=goto)
