@@ -1,0 +1,13 @@
+chromadb>=0.5.0
+langchain>=0.2.14
+langchain-chroma>=0.1.2
+langchain-community>=0.2.12
+langchain-core>=0.2.35
+langchain-openai>=0.1.22
+langgraph>=0.2.28
+langgraph-checkpoint-sqlite>=2.0.0
+openai>=1.40.0
+pydantic>=2.7.0
+python-dotenv>=1.0.1
+sqlalchemy>=2.0.30
+streamlit>=1.38.0
