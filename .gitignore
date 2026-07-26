@@ -12,3 +12,6 @@ build/
 chroma/
 *.wav
 *.mp3
+var/
+*.db
+*.sqlite3

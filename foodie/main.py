@@ -1,4 +1,4 @@
-"""CLI entry point for SnackStack."""
+"""CLI entry point for Foodie."""
 
 from __future__ import annotations
 
@@ -10,10 +10,14 @@ from typing import Any
 from langchain_core.messages import HumanMessage
 from langgraph.types import Command
 
-from snackstack.config import has_openai_api_key
-from snackstack.graph import build_graph
-from snackstack.local_demo import LocalDemoAssistant
-from snackstack.logger import setup_logger
+from foodie.config import has_openai_api_key
+from foodie.graph import build_graph
+from foodie.logger import setup_logger
+
+SETUP_MESSAGE = (
+    "OPENAI_API_KEY is not set. Copy .env.example to .env, add your key, and "
+    "try again."
+)
 
 
 def _extract_interrupt_prompt(result: dict[str, Any]) -> str | None:
@@ -27,7 +31,7 @@ def _extract_interrupt_prompt(result: dict[str, Any]) -> str | None:
 
 
 @dataclass
-class SnackStackAssistant:
+class FoodieAssistant:
     """Thin wrapper around the compiled LangGraph app."""
 
     verbose: bool = False
@@ -60,17 +64,13 @@ class SnackStackAssistant:
         return result.get("final_answer", "I could not produce a final answer.")
 
 
-def run_text_loop(verbose: bool = False, local_demo: bool = False) -> None:
-    """Run the interactive SnackStack REPL."""
+def run_text_loop(verbose: bool = False) -> None:
+    """Run the interactive Foodie REPL."""
 
     logger = setup_logger(verbose=verbose)
-    use_local_demo = local_demo or not has_openai_api_key()
-    assistant = LocalDemoAssistant() if use_local_demo else SnackStackAssistant(verbose=verbose)
+    assistant = FoodieAssistant(verbose=verbose)
 
-    if use_local_demo:
-        print("SnackStack is ready in local demo mode. Add OPENAI_API_KEY for LLM/RAG mode.")
-    else:
-        print("SnackStack is ready. Ask about food or orders. Type 'quit' to exit.")
+    print("Foodie is ready. Ask about food or orders. Type 'quit' to exit.")
     while True:
         try:
             query = input("\nYou: ").strip()
@@ -91,14 +91,14 @@ def run_text_loop(verbose: bool = False, local_demo: bool = False) -> None:
         try:
             answer = assistant.ask(query)
         except Exception as exc:
-            logger.exception("SnackStack failed")
+            logger.exception("Foodie failed")
             answer = f"Sorry, I hit an error: {exc}"
 
-        print(f"\nSnackStack: {answer}")
+        print(f"\nFoodie: {answer}")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="SnackStack food delivery assistant")
+    parser = argparse.ArgumentParser(description="Foodie food delivery assistant")
     parser.add_argument("--verbose", action="store_true", help="Enable debug logging")
     parser.add_argument(
         "--voice",
@@ -110,34 +110,28 @@ def main() -> None:
         action="store_true",
         help="Read text input but speak responses. Requires optional voice dependencies.",
     )
-    parser.add_argument(
-        "--local-demo",
-        action="store_true",
-        help="Run a deterministic no-network demo without OpenAI.",
-    )
     args = parser.parse_args()
 
-    if args.voice:
-        if not has_openai_api_key():
-            raise RuntimeError("Voice mode requires OPENAI_API_KEY in .env or the environment.")
-        from snackstack.voice.recorder import transcribe_microphone
-        from snackstack.voice.speaker import speak_text
+    if not has_openai_api_key():
+        raise SystemExit(SETUP_MESSAGE)
 
-        assistant = SnackStackAssistant(verbose=args.verbose)
-        print("SnackStack voice mode is ready. Press Ctrl+C to exit.")
+    if args.voice:
+        from foodie.voice.recorder import transcribe_microphone
+        from foodie.voice.speaker import speak_text
+
+        assistant = FoodieAssistant(verbose=args.verbose)
+        print("Foodie voice mode is ready. Press Ctrl+C to exit.")
         while True:
             query = transcribe_microphone()
             print(f"\nYou: {query}")
             answer = assistant.ask(query)
-            print(f"SnackStack: {answer}")
+            print(f"Foodie: {answer}")
             speak_text(answer)
     elif args.voice_out:
-        if not has_openai_api_key():
-            raise RuntimeError("Voice output requires OPENAI_API_KEY in .env or the environment.")
-        from snackstack.voice.speaker import speak_text
+        from foodie.voice.speaker import speak_text
 
-        assistant = SnackStackAssistant(verbose=args.verbose)
-        print("SnackStack is ready. Type 'quit' to exit.")
+        assistant = FoodieAssistant(verbose=args.verbose)
+        print("Foodie is ready. Type 'quit' to exit.")
         while True:
             query = input("\nYou: ").strip()
             if query.lower() in {"quit", "exit"}:
@@ -147,10 +141,10 @@ def main() -> None:
                 print("Conversation reset.")
                 continue
             answer = assistant.ask(query)
-            print(f"\nSnackStack: {answer}")
+            print(f"\nFoodie: {answer}")
             speak_text(answer)
     else:
-        run_text_loop(verbose=args.verbose, local_demo=args.local_demo)
+        run_text_loop(verbose=args.verbose)
 
 
 if __name__ == "__main__":

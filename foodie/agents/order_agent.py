@@ -5,10 +5,10 @@ from __future__ import annotations
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langgraph.types import Command, interrupt
 
-from snackstack.agents.prompts import ORDER_AGENT_PROMPT
-from snackstack.config import get_llm
-from snackstack.state import StackState
-from snackstack.tools.order_tools import ORDER_TOOLS, extract_order_identifier
+from foodie.agents.prompts import ORDER_AGENT_PROMPT
+from foodie.config import get_llm
+from foodie.state import StackState
+from foodie.tools.order_tools import ORDER_TOOLS, extract_order_identifier
 
 MAX_TOOL_ITERATIONS = 5
 

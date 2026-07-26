@@ -1,4 +1,4 @@
-"""SnackStack multi-agent assistant package."""
+"""Foodie multi-agent assistant package."""
 
 __all__ = ["__version__"]
 

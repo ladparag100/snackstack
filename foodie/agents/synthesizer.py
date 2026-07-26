@@ -5,9 +5,9 @@ from __future__ import annotations
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.types import Command
 
-from snackstack.agents.prompts import SYNTHESIZER_PROMPT
-from snackstack.config import get_llm
-from snackstack.state import StackState
+from foodie.agents.prompts import SYNTHESIZER_PROMPT
+from foodie.config import get_llm
+from foodie.state import StackState
 
 
 def synthesizer_node(state: StackState) -> Command:
@@ -26,7 +26,7 @@ def synthesizer_node(state: StackState) -> Command:
             f"{menu_response}\n\n"
             "Order Agent response:\n"
             f"{order_response}\n\n"
-            "Return one final SnackStack response."
+            "Return one final Foodie response."
         )
         ai_message = get_llm().invoke(
             [SystemMessage(content=SYNTHESIZER_PROMPT), HumanMessage(content=prompt)]

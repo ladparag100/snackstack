@@ -9,7 +9,7 @@ from openai import PermissionDeniedError
 import sounddevice as sd
 import soundfile as sf
 
-from snackstack.config import get_openai_client
+from foodie.config import get_openai_client
 
 DEFAULT_TTS_MODEL = "tts-1"
 

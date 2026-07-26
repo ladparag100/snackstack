@@ -1,11 +1,11 @@
-"""Logging helpers for SnackStack."""
+"""Logging helpers for Foodie."""
 
 from __future__ import annotations
 
 import logging
 
 
-def setup_logger(name: str = "snackstack", verbose: bool = False) -> logging.Logger:
+def setup_logger(name: str = "foodie", verbose: bool = False) -> logging.Logger:
     """Create a consistently formatted console logger."""
 
     logger = logging.getLogger(name)

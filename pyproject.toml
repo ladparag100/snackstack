@@ -3,9 +3,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "snackstack"
+name = "foodie"
 version = "0.1.0"
-description = "SnackStack multi-agent food delivery assistant built with LangGraph."
+description = "Foodie multi-agent food delivery assistant built with LangGraph."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -16,9 +16,11 @@ dependencies = [
     "langchain-core>=0.2.35",
     "langchain-openai>=0.1.22",
     "langgraph>=0.2.28",
+    "langgraph-checkpoint-sqlite>=2.0.0",
     "openai>=1.40.0",
     "pydantic>=2.7.0",
     "python-dotenv>=1.0.1",
+    "sqlalchemy>=2.0.30",
 ]
 
 [project.optional-dependencies]
@@ -27,9 +29,15 @@ voice = [
     "sounddevice>=0.4.7",
     "soundfile>=0.12.1",
 ]
+ui = [
+    "streamlit>=1.38.0",
+]
+dev = [
+    "pytest>=8.0.0",
+]
 
 [project.scripts]
-snackstack = "snackstack.main:main"
+foodie = "foodie.main:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["snackstack"]
+packages = ["foodie"]

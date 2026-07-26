@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from langchain_core.tools import tool
 
-from snackstack.data.menu import MENU_CATALOG
-from snackstack.tools.rag import get_menu_retriever
+from foodie.data.menu import list_menu_items
+from foodie.tools.rag import get_menu_retriever
 
 
 def _format_menu_item(item: dict) -> str:
@@ -17,11 +17,12 @@ def _format_menu_item(item: dict) -> str:
 
 
 def keyword_menu_search(query: str, limit: int = 4) -> list[dict]:
-    """Small deterministic helper used as a fallback for direct tool tests."""
+    """Deterministic keyword search used as a fallback if RAG retrieval fails."""
 
+    catalog = list_menu_items()
     normalized = query.lower()
     matches = []
-    for item in MENU_CATALOG:
+    for item in catalog:
         searchable = " ".join(
             [
                 item["name"],
@@ -39,14 +40,14 @@ def keyword_menu_search(query: str, limit: int = 4) -> list[dict]:
         prices = [int(token) for token in normalized.split() if token.isdigit()]
         if prices:
             max_price = prices[-1]
-            matches = [item for item in MENU_CATALOG if item["price"] <= max_price]
+            matches = [item for item in catalog if item["price"] <= max_price]
 
-    return matches[:limit] or MENU_CATALOG[:limit]
+    return matches[:limit] or catalog[:limit]
 
 
 @tool
 def search_menu_catalog(query: str) -> str:
-    """Search the SnackStack menu for dishes matching a natural-language query."""
+    """Search the Foodie menu for dishes matching a natural-language query."""
 
     try:
         docs = get_menu_retriever(k=4).invoke(query)

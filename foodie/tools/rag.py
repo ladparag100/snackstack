@@ -1,4 +1,4 @@
-"""RAG setup for the SnackStack menu catalog."""
+"""RAG setup for the Foodie menu catalog."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ from functools import lru_cache
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
 
-from snackstack.config import get_embeddings
-from snackstack.data.menu import MENU_CATALOG
+from foodie.config import CHROMA_PERSIST_DIR, get_embeddings
+from foodie.data.menu import list_menu_items
 
 
 def menu_item_to_document(item: dict) -> Document:
@@ -38,18 +38,30 @@ def menu_item_to_document(item: dict) -> Document:
 def get_menu_documents() -> list[Document]:
     """Return all menu documents."""
 
-    return [menu_item_to_document(item) for item in MENU_CATALOG]
+    return [menu_item_to_document(item) for item in list_menu_items()]
 
 
 @lru_cache(maxsize=1)
 def get_menu_vector_store() -> Chroma:
-    """Build an in-memory Chroma vector store for the menu catalog."""
+    """Return a Chroma vector store for the menu catalog, persisted to disk.
 
-    return Chroma.from_documents(
-        documents=get_menu_documents(),
-        embedding=get_embeddings(),
-        collection_name="snackstack_menu",
+    Rebuilt only when the persisted collection is missing or out of sync
+    with the current catalog size, so a normal restart reuses the existing
+    embeddings instead of recomputing them.
+    """
+
+    store = Chroma(
+        collection_name="foodie_menu",
+        embedding_function=get_embeddings(),
+        persist_directory=str(CHROMA_PERSIST_DIR),
     )
+
+    documents = get_menu_documents()
+    if store._collection.count() != len(documents):
+        store.reset_collection()
+        store.add_documents(documents, ids=[doc.metadata["id"] for doc in documents])
+
+    return store
 
 
 def get_menu_retriever(k: int = 4):

@@ -8,9 +8,9 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.types import Command
 from pydantic import BaseModel, Field, field_validator
 
-from snackstack.agents.prompts import ORCHESTRATOR_PROMPT
-from snackstack.config import get_llm
-from snackstack.state import AgentName, StackState
+from foodie.agents.prompts import ORCHESTRATOR_PROMPT
+from foodie.config import get_llm
+from foodie.state import AgentName, StackState
 
 
 class RouteDecision(BaseModel):

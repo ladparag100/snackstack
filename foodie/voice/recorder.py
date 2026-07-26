@@ -7,7 +7,7 @@ import tempfile
 import sounddevice as sd
 import soundfile as sf
 
-from snackstack.config import get_openai_client
+from foodie.config import get_openai_client
 
 
 def transcribe_microphone(seconds: int = 5, sample_rate: int = 16_000) -> str:

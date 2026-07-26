@@ -1,25 +1,32 @@
 # Foodie
 
-Foodie is a CLI-based multi-agent food delivery assistant built with LangGraph,
-LangChain, ChromaDB, and OpenAI. It routes user queries to a menu specialist, an
-order tracking specialist, or both, then returns one friendly answer.
+Foodie is a multi-agent food ordering assistant built with LangGraph,
+LangChain, ChromaDB, and OpenAI. It routes user queries to a menu specialist,
+an order specialist, or both, then returns one coherent answer. It ships with
+both a CLI and a Streamlit chat UI, backed by a real SQLite database.
 
 ## Features
 
-- LLM-powered orchestrator with Pydantic structured output
-- Menu Agent with ChromaDB RAG over 8 dishes
-- Order Agent with order ID, tracking ID, and email lookup
-- Human-in-the-loop order lookup using LangGraph `interrupt()` and `Command(resume=...)`
-- Optional response synthesizer for combined menu and order queries
-- Optional voice input/output using Whisper transcription and OpenAI TTS
+- LLM-powered orchestrator with Pydantic structured output, routing between
+  a menu agent and an order agent
+- Menu Agent with Chroma RAG over the menu catalog (persisted to disk)
+- Order Agent that both looks up existing orders (by order ID, tracking ID,
+  or email) and places new ones
+- Human-in-the-loop order lookup using LangGraph `interrupt()` and
+  `Command(resume=...)`
+- Response synthesizer for queries that touch both menu and orders
+- Menu catalog and orders are stored in SQLite (`var/foodie.db`), so data
+  survives restarts; conversation checkpoints are also persisted to SQLite
+- Streamlit chat UI (`app.py`), talking to the same LangGraph app in-process
+- Optional voice input/output in the CLI, using Whisper transcription and
+  OpenAI TTS
 
 ## Setup
 
 ```bash
-cd snackstack
 python3.11 -m venv .venv
 source .venv/bin/activate
-pip install -e .
+pip install -e ".[ui,dev]"
 cp .env.example .env
 ```
 
@@ -29,6 +36,10 @@ Add your OpenAI API key to `.env`:
 OPENAI_API_KEY=sk-your-key-here
 ```
 
+Foodie requires a valid `OPENAI_API_KEY` to run — there is no offline demo
+mode. Both the CLI and the Streamlit app fail fast with a setup message if
+the key is missing.
+
 For voice mode, install the optional dependencies:
 
 ```bash
@@ -37,28 +48,23 @@ pip install -e ".[voice]"
 
 ## Run
 
+CLI:
+
 ```bash
-snackstack
+foodie
 ```
 
-Or:
+Streamlit UI:
 
 ```bash
-python -m snackstack.main
+streamlit run app.py
 ```
 
-If `OPENAI_API_KEY` is missing, text mode automatically runs a deterministic
-local demo so you can test the CLI flow. You can also force that mode:
+Voice modes (CLI only):
 
 ```bash
-snackstack --local-demo
-```
-
-Voice modes:
-
-```bash
-snackstack --voice-out
-snackstack --voice
+foodie --voice-out
+foodie --voice
 ```
 
 The default speech model is `tts-1` because it is widely available. To use a
@@ -66,42 +72,67 @@ newer speech model, set `OPENAI_TTS_MODEL` in `.env`.
 
 ## Example Prompts
 
-- `hi`
 - `Show me vegan dishes`
 - `Indian food under 300`
+- `Order 2 Paneer Tikka for John Doe, john@example.com`
 - `Track order ORD-201`
 - `Where is my order?`
 - `Check order by email priya@example.com`
 - `Pizza options + track ORD-203`
-- `reset`
+- `reset` (CLI only — starts a new conversation thread)
+
+## Data & persistence
+
+- `foodie/db/` holds the SQLAlchemy models and session management. On first
+  run, `var/foodie.db` is created and seeded from `foodie/db/seed_data.py`.
+- The menu's Chroma vector index is persisted under `var/chroma` and is only
+  rebuilt when the catalog size changes, not on every startup.
+- LangGraph conversation checkpoints are persisted to `var/checkpoints.db`,
+  so a conversation thread survives a process restart as long as you keep
+  using the same `thread_id`.
+- The `var/` directory is gitignored; delete it to reset all local data back
+  to the seed catalog and orders.
 
 ## Project Structure
 
 ```text
-snackstack/
-|-- snackstack/
-|   |-- main.py
+foodie/
+|-- app.py                  # Streamlit UI
+|-- foodie/
+|   |-- main.py              # CLI entry point
 |   |-- config.py
 |   |-- state.py
 |   |-- graph.py
 |   |-- logger.py
 |   |-- agents/
-|   |-- data/
+|   |-- data/                # DB-backed data access functions
+|   |-- db/                  # SQLAlchemy models, session, seed data
 |   |-- tools/
 |   |-- voice/
+|-- tests/
 |-- pyproject.toml
 |-- .env.example
 |-- README.md
 ```
 
+## Testing
+
+```bash
+pip install -e ".[dev]"
+pytest
+```
+
+## Known limitations
+
+- Agent nodes act on the current `user_query` only, not the full
+  conversation history. If the order agent asks a clarifying question (e.g.
+  a missing email for a new order), give all the details again in your next
+  message rather than answering with just the missing piece.
+- SQLite is fine for a single-instance deployment; a multi-instance/production
+  deployment would want Postgres instead.
+
 ## Notes
 
-The menu vector store is rebuilt in memory on startup. The assignment's optional
-parallel dispatch is implemented as sequential dispatch for combined queries:
-the orchestrator routes to both agents, the Menu Agent runs first, the Order
-Agent runs second, and the Synthesizer merges their responses.
-
-Text mode uses the full LangGraph/OpenAI flow when `OPENAI_API_KEY` is present.
-Without a key, it uses the local demo assistant. Voice modes always require an
-OpenAI key.
-# snackstack
+The orchestrator routes a query to one or both specialist agents. When both
+run, the Menu Agent runs first, the Order Agent runs second, and the
+Synthesizer merges their responses into one reply.

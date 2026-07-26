@@ -11,6 +11,12 @@ from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from openai import OpenAI
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+VAR_DIR = PROJECT_ROOT / "var"
+VAR_DIR.mkdir(exist_ok=True)
+
+DATABASE_PATH = VAR_DIR / "foodie.db"
+CHROMA_PERSIST_DIR = VAR_DIR / "chroma"
+CHECKPOINT_DB_PATH = VAR_DIR / "checkpoints.db"
 
 load_dotenv(PROJECT_ROOT / ".env")
 load_dotenv()
