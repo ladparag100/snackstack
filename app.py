@@ -41,7 +41,6 @@ def _reset_conversation() -> None:
     st.session_state.thread_id = str(uuid.uuid4())
     st.session_state.messages = []
     st.session_state.pending_interrupt = None
-    st.session_state.last_audio_bytes = None
 
 
 def handle_query(user_text: str) -> None:
@@ -103,7 +102,6 @@ if not has_openai_api_key():
 st.session_state.setdefault("thread_id", str(uuid.uuid4()))
 st.session_state.setdefault("messages", [])
 st.session_state.setdefault("pending_interrupt", None)
-st.session_state.setdefault("last_audio_bytes", None)
 st.session_state.setdefault("speak_replies", False)
 
 with st.sidebar:
@@ -128,21 +126,18 @@ placeholder = (
     else "Ask about the menu, place an order, or track one..."
 )
 
-audio_value = st.audio_input("Or ask by voice")
-user_input = st.chat_input(placeholder)
+chat_value = st.chat_input(placeholder, accept_audio=True)
 
-if audio_value is not None:
-    audio_bytes = audio_value.getvalue()
-    if audio_bytes != st.session_state.last_audio_bytes:
-        st.session_state.last_audio_bytes = audio_bytes
+if chat_value:
+    if chat_value.audio is not None:
         with st.spinner("Transcribing..."):
             try:
-                transcribed = transcribe_audio(audio_bytes)
+                user_text = transcribe_audio(chat_value.audio.getvalue()).strip()
             except Exception as exc:
-                transcribed = ""
+                user_text = ""
                 st.error(f"Could not transcribe audio: {exc}")
-        if transcribed.strip():
-            handle_query(transcribed.strip())
+    else:
+        user_text = chat_value.text.strip()
 
-if user_input:
-    handle_query(user_input)
+    if user_text:
+        handle_query(user_text)
