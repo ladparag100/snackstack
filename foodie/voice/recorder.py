@@ -3,19 +3,35 @@
 from __future__ import annotations
 
 import io
+import os
 
 from foodie.config import get_openai_client
 
+DEFAULT_TRANSCRIBE_LANGUAGE = "en"
 
-def transcribe_audio(audio_bytes: bytes, filename: str = "input.wav") -> str:
-    """Transcribe raw audio bytes (e.g. from a browser recording) to text."""
+
+def transcribe_audio(
+    audio_bytes: bytes, filename: str = "input.wav", language: str | None = None
+) -> str:
+    """Transcribe raw audio bytes (e.g. from a browser recording) to text.
+
+    Pins the expected language (ISO-639-1, e.g. "en") instead of letting
+    Whisper auto-detect it. Auto-detection on short, noisy browser clips
+    otherwise flips between languages and produces garbled transcripts.
+    Override with OPENAI_TRANSCRIBE_LANGUAGE in .env, or pass language=""
+    to fall back to auto-detection.
+    """
+
+    if language is None:
+        language = os.getenv("OPENAI_TRANSCRIBE_LANGUAGE", DEFAULT_TRANSCRIBE_LANGUAGE)
 
     buffer = io.BytesIO(audio_bytes)
     buffer.name = filename
-    transcript = get_openai_client().audio.transcriptions.create(
-        model="whisper-1",
-        file=buffer,
-    )
+    kwargs = {"model": "whisper-1", "file": buffer}
+    if language:
+        kwargs["language"] = language
+
+    transcript = get_openai_client().audio.transcriptions.create(**kwargs)
     return transcript.text
 
 
