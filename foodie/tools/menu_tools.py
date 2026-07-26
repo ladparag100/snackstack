@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from langchain_core.tools import tool
 
-from foodie.data.menu import list_menu_items
+from foodie.data.menu import list_cuisines, list_menu_items
 from foodie.tools.rag import get_menu_retriever
 
 
@@ -16,7 +16,7 @@ def _format_menu_item(item: dict) -> str:
     )
 
 
-def keyword_menu_search(query: str, limit: int = 4) -> list[dict]:
+def keyword_menu_search(query: str, limit: int = 6) -> list[dict]:
     """Deterministic keyword search used as a fallback if RAG retrieval fails."""
 
     catalog = list_menu_items()
@@ -50,14 +50,23 @@ def search_menu_catalog(query: str) -> str:
     """Search the Foodie menu for dishes matching a natural-language query."""
 
     try:
-        docs = get_menu_retriever(k=4).invoke(query)
+        docs = get_menu_retriever(k=6).invoke(query)
         if docs:
             return "\n".join(doc.page_content for doc in docs)
     except Exception:
-        # Direct local demos can still show useful behavior without embeddings.
         pass
 
     return "\n".join(_format_menu_item(item) for item in keyword_menu_search(query))
 
 
-MENU_TOOLS = [search_menu_catalog]
+@tool
+def list_available_cuisines() -> str:
+    """List the distinct cuisines currently available on the Foodie menu."""
+
+    cuisines = list_cuisines()
+    if not cuisines:
+        return "No cuisines are available right now."
+    return "Foodie currently serves: " + ", ".join(cuisines) + "."
+
+
+MENU_TOOLS = [search_menu_catalog, list_available_cuisines]

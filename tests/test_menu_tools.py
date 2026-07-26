@@ -2,12 +2,26 @@
 
 from __future__ import annotations
 
-from foodie.data.menu import list_menu_items
-from foodie.tools.menu_tools import keyword_menu_search
+from foodie.data.menu import list_cuisines, list_menu_items
+from foodie.tools.menu_tools import keyword_menu_search, list_available_cuisines
 
 
 def test_list_menu_items_seeded():
-    assert len(list_menu_items()) == 8
+    assert len(list_menu_items()) == 24
+
+
+def test_list_cuisines_covers_expected_range():
+    cuisines = list_cuisines()
+    assert "Indian" in cuisines
+    assert "Italian" in cuisines
+    assert "Mexican" in cuisines
+    assert cuisines == sorted(cuisines)
+
+
+def test_list_available_cuisines_tool():
+    result = list_available_cuisines.invoke({})
+    assert "Indian" in result
+    assert "Italian" in result
 
 
 def test_keyword_search_indian_under_budget():

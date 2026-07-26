@@ -16,6 +16,16 @@ def list_menu_items() -> list[dict]:
         return [item.to_dict() for item in items]
 
 
+def list_cuisines() -> list[str]:
+    """Return the distinct cuisines currently on the menu, alphabetically."""
+
+    with session_scope() as session:
+        cuisines = session.scalars(
+            select(MenuItem.cuisine).distinct().order_by(MenuItem.cuisine)
+        ).all()
+        return list(cuisines)
+
+
 def get_menu_item(item_id: str) -> dict | None:
     """Look up a menu item by its id."""
 

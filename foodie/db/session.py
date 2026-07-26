@@ -60,8 +60,22 @@ def session_scope() -> Iterator[Session]:
 
 
 def _seed_if_empty() -> None:
+    """Insert seed rows, syncing in any new menu items added since the DB was created.
+
+    Menu items are additive: any SEED_MENU_ITEMS id not yet in the table gets
+    inserted, so adding new dishes to seed_data.py reaches existing databases
+    on the next start, not just brand-new ones. Orders are only seeded when
+    the table is completely empty, since real placed orders must never be
+    touched.
+    """
+
     with session_scope() as session:
-        if session.scalar(select(func.count()).select_from(MenuItem)) == 0:
-            session.add_all(MenuItem(**item) for item in SEED_MENU_ITEMS)
+        existing_ids = set(session.scalars(select(MenuItem.id)))
+        new_items = [
+            MenuItem(**item) for item in SEED_MENU_ITEMS if item["id"] not in existing_ids
+        ]
+        if new_items:
+            session.add_all(new_items)
+
         if session.scalar(select(func.count()).select_from(Order)) == 0:
             session.add_all(Order(**order) for order in SEED_ORDERS)
